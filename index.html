@@ -1,261 +1,1358 @@
-from pathlib import Path
-from html import escape
 
-source_path = Path("/mnt/data/Pasted text(20261207-170645).txt")
-source = source_path.read_text(encoding="utf-8")
-
-# Rebuild the supplied lesson as a polished, self-contained Persian learning page.
-html = r'''<!doctype html>
+<!DOCTYPE html>
 <html lang="fa" dir="rtl">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#f5f6f8">
 <title>ویژگی‌های فیزیکی مواد | فیزیک دهم</title>
+
 <style>
 @import url('https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800&display=swap');
-:root{
- --bg:#f5f6f8;--surface:#fff;--surface-2:#f0f2f5;--ink:#17202c;--muted:#687386;
- --line:#e4e8ee;--accent:#315fce;--accent-2:#2149a8;--accent-soft:#edf2ff;
- --good:#16845b;--bad:#c33d4b;--shadow:0 12px 40px rgba(24,37,60,.055);
- --nav:rgba(245,246,248,.88);--radius:20px;
+
+:root {
+    --bg: #f5f6f8;
+    --surface: #ffffff;
+    --surface2: #f0f2f5;
+    --text: #17202c;
+    --muted: #687386;
+    --accent: #315fce;
+    --accent-soft: #edf2ff;
+    --border: #e4e8ee;
+    --green: #16845b;
+    --red: #c33d4b;
+    --shadow: 0 10px 35px rgba(24,37,60,.045);
 }
-[data-theme="dark"]{
- --bg:#0d121b;--surface:#151d29;--surface-2:#1b2635;--ink:#eef2f8;--muted:#a0adbf;
- --line:#2a3749;--accent:#91adff;--accent-2:#b5c7ff;--accent-soft:#202e4c;
- --good:#4ac89a;--bad:#ff7885;--shadow:0 14px 40px rgba(0,0,0,.2);--nav:rgba(13,18,27,.88)
+
+[data-theme="dark"] {
+    --bg: #0d121b;
+    --surface: #151d29;
+    --surface2: #1b2635;
+    --text: #eef2f8;
+    --muted: #a0adbf;
+    --accent: #91adff;
+    --accent-soft: #202e4c;
+    --border: #2a3749;
+    --green: #4ac89a;
+    --red: #ff7885;
+    --shadow: 0 10px 35px rgba(0,0,0,.15);
 }
-*{box-sizing:border-box}
-html{scroll-behavior:smooth;scroll-padding-top:92px}
-body{margin:0;background:var(--bg);color:var(--ink);font-family:Vazirmatn,Tahoma,sans-serif;line-height:2;transition:background .25s,color .25s}
-a{color:inherit;text-decoration:none}
-button{font:inherit}
-.wrap{width:min(1120px,calc(100% - 40px));margin:auto}
-.topbar{position:sticky;top:0;z-index:20;background:var(--nav);backdrop-filter:blur(16px);border-bottom:1px solid var(--line)}
-.topinner{height:68px;display:flex;align-items:center;justify-content:space-between;gap:20px}
-.brand{display:flex;align-items:center;gap:11px;font-weight:800;letter-spacing:-.4px}
-.brandmark{width:34px;height:34px;border-radius:11px;background:var(--accent);color:white;display:grid;place-items:center;font-size:17px}
-.navlinks{display:flex;gap:5px;align-items:center;overflow:auto;scrollbar-width:none}
-.navlinks a{white-space:nowrap;color:var(--muted);font-size:13px;padding:8px 11px;border-radius:10px}
-.navlinks a:hover,.navlinks a.active{background:var(--accent-soft);color:var(--accent)}
-.iconbtn{width:40px;height:40px;border:1px solid var(--line);border-radius:12px;background:var(--surface);color:var(--ink);cursor:pointer}
-.hero{padding:76px 0 52px}
-.kicker{font-size:12px;font-weight:700;color:var(--accent);letter-spacing:.5px}
-h1{font-size:clamp(34px,6vw,58px);line-height:1.35;letter-spacing:-1.8px;margin:12px 0 14px;font-weight:800}
-.lead{max-width:740px;color:var(--muted);font-size:16px;margin:0}
-.meta{display:flex;flex-wrap:wrap;gap:9px;margin-top:25px}
-.pill{font-size:12px;padding:6px 12px;border:1px solid var(--line);border-radius:30px;color:var(--muted);background:var(--surface)}
-.hero-rule{height:1px;background:linear-gradient(90deg,var(--accent),transparent);margin-top:48px;opacity:.5}
-main{padding:10px 0 70px}
-.section{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:clamp(22px,4vw,38px);margin:18px 0;box-shadow:var(--shadow)}
-.section-head{display:flex;align-items:flex-start;gap:15px;margin-bottom:22px}
-.num{flex:0 0 38px;height:38px;border-radius:12px;background:var(--accent-soft);color:var(--accent);display:grid;place-items:center;font-weight:800;font-size:13px}
-h2{font-size:23px;line-height:1.5;margin:0 0 4px;letter-spacing:-.5px}
-.subhead{font-size:13px;color:var(--muted);margin:0}
-h3{font-size:17px;margin:27px 0 8px}
-p{margin:9px 0}
-.muted{color:var(--muted)}
-.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px;margin:20px 0}
-.grid.two{grid-template-columns:repeat(2,minmax(0,1fr))}
-.card{border:1px solid var(--line);border-radius:16px;padding:19px;background:var(--surface);min-width:0}
-.card .tag{font-size:11px;color:var(--accent);font-weight:700}
-.card h3{margin:5px 0 5px;font-size:16px}
-.card p{font-size:13px;color:var(--muted);margin:0}
-.formula{direction:ltr;text-align:center;font-family:Cambria,Georgia,serif;font-size:clamp(19px,3vw,25px);padding:18px 14px;margin:18px 0;border-radius:14px;background:var(--accent-soft);border:1px solid color-mix(in srgb,var(--accent) 18%,var(--line));color:var(--ink);overflow-x:auto}
-.formula small{display:block;font:12px Vazirmatn,Tahoma,sans-serif;color:var(--muted);direction:rtl;margin-top:6px}
-.callout{border-right:3px solid var(--accent);background:var(--surface-2);padding:14px 17px;border-radius:12px;margin:18px 0;font-size:14px}
-.callout strong{color:var(--accent)}
-.derivation{padding:16px 18px;border:1px dashed var(--line);border-radius:14px;margin:15px 0;background:var(--bg);font-size:14px}
-.derivation b{color:var(--accent)}
-.steps{counter-reset:step;list-style:none;padding:0;margin:15px 0}
-.steps li{counter-increment:step;position:relative;padding:5px 42px 12px 0}
-.steps li:before{content:counter(step);position:absolute;right:0;top:6px;width:27px;height:27px;border-radius:9px;background:var(--accent-soft);color:var(--accent);display:grid;place-items:center;font-size:12px;font-weight:800}
-table{width:100%;border-collapse:collapse;margin:15px 0;font-size:13px}
-th,td{text-align:right;padding:12px 13px;border-bottom:1px solid var(--line);vertical-align:top}
-th{color:var(--muted);font-size:12px;font-weight:700;background:var(--surface-2)}
-tr:last-child td{border-bottom:0}
-.tablewrap{overflow-x:auto;border:1px solid var(--line);border-radius:14px}
-.tablewrap table{margin:0;min-width:620px}
-ul{padding-right:22px}
-li{margin:5px 0}
-.symbol{font-family:Cambria,Georgia,serif;direction:ltr;display:inline-block;color:var(--accent);font-weight:700}
-.compare{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:16px 0}
-.compare>div{border:1px solid var(--line);border-radius:14px;padding:15px}
-.compare b{display:block;margin-bottom:4px}
-.quiz-intro{display:flex;align-items:center;justify-content:space-between;gap:15px;flex-wrap:wrap}
-.btn{border:0;border-radius:12px;padding:11px 18px;cursor:pointer;font-weight:700;font-size:13px}
-.primary{background:var(--accent);color:white}
-.secondary{background:var(--surface-2);border:1px solid var(--line);color:var(--ink)}
-.quiz-panel{display:none;margin-top:22px}
-.quiz-panel.show{display:block}
-.question{padding:18px;border:1px solid var(--line);border-radius:15px;margin:13px 0}
-.question-title{font-weight:700;margin-bottom:10px}
-.option{display:flex;align-items:flex-start;gap:9px;padding:9px 11px;border:1px solid var(--line);border-radius:10px;margin:7px 0;cursor:pointer;font-size:13px}
-.option input{accent-color:var(--accent);margin-top:7px}
-.option.correct{border-color:var(--good);background:color-mix(in srgb,var(--good) 9%,var(--surface))}
-.option.wrong{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 8%,var(--surface))}
-.explain{display:none;color:var(--muted);font-size:12px;padding:10px 12px;background:var(--surface-2);border-radius:9px;margin-top:10px}
-.explain.show{display:block}
-.result{display:none;text-align:center;background:var(--accent-soft);border-radius:15px;padding:22px;margin-top:17px}
-.result.show{display:block}
-.score{font-size:34px;font-weight:800;color:var(--accent)}
-.progress{height:5px;background:var(--surface-2);border-radius:9px;overflow:hidden;margin-top:12px}
-.progress span{display:block;height:100%;width:0;background:var(--accent);transition:width .25s}
-footer{padding:28px 0 42px;text-align:center;color:var(--muted);font-size:12px}
-footer strong{color:var(--ink);font-size:13px}
-.backtop{position:fixed;left:22px;bottom:22px;width:43px;height:43px;border-radius:14px;border:1px solid var(--line);background:var(--surface);color:var(--ink);box-shadow:var(--shadow);cursor:pointer;opacity:0;pointer-events:none;transition:.2s}
-.backtop.show{opacity:1;pointer-events:auto}
-@media(max-width:800px){.navlinks{display:none}.grid{grid-template-columns:1fr}.grid.two,.compare{grid-template-columns:1fr}.hero{padding:54px 0 35px}.section{border-radius:16px}}
-@media(max-width:480px){.wrap{width:min(100% - 26px,1120px)}.topinner{height:60px}.brand{font-size:13px}.hero{padding-top:43px}h1{font-size:35px}.section{padding:20px}.section-head{gap:10px}.num{flex-basis:33px;height:33px}h2{font-size:20px}}
-@media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;transition:none!important}}
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+html {
+    scroll-behavior: smooth;
+    scroll-padding-top: 85px;
+}
+
+body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: Vazirmatn, Tahoma, sans-serif;
+    line-height: 2;
+    transition: .25s;
+}
+
+button {
+    font-family: inherit;
+    cursor: pointer;
+}
+
+a {
+    color: inherit;
+    text-decoration: none;
+}
+
+.container {
+    width: min(1100px, calc(100% - 36px));
+    margin: auto;
+}
+
+/* NAVIGATION */
+
+.navbar {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    backdrop-filter: blur(15px);
+}
+
+.nav-inner {
+    height: 68px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+}
+
+.brand {
+    font-weight: 800;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    white-space: nowrap;
+}
+
+.brand-icon {
+    width: 35px;
+    height: 35px;
+    background: var(--accent);
+    color: white;
+    display: grid;
+    place-items: center;
+    border-radius: 11px;
+}
+
+.nav-links {
+    display: flex;
+    gap: 5px;
+    overflow-x: auto;
+    scrollbar-width: none;
+}
+
+.nav-links a {
+    padding: 8px 11px;
+    border-radius: 9px;
+    font-size: 12px;
+    color: var(--muted);
+    white-space: nowrap;
+}
+
+.nav-links a:hover,
+.nav-links a.active {
+    color: var(--accent);
+    background: var(--accent-soft);
+}
+
+.theme-btn {
+    width: 40px;
+    height: 40px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text);
+    border-radius: 12px;
+    font-size: 18px;
+}
+
+/* HERO */
+
+.hero {
+    padding: 75px 0 50px;
+}
+
+.eyebrow {
+    color: var(--accent);
+    font-size: 13px;
+    font-weight: 700;
+}
+
+h1 {
+    font-size: clamp(35px, 6vw, 58px);
+    line-height: 1.4;
+    margin: 12px 0;
+    font-weight: 800;
+    letter-spacing: -1px;
+}
+
+.hero-description {
+    max-width: 720px;
+    color: var(--muted);
+    font-size: 15px;
+}
+
+.tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 9px;
+    margin-top: 23px;
+}
+
+.tag {
+    padding: 5px 13px;
+    border: 1px solid var(--border);
+    border-radius: 30px;
+    font-size: 12px;
+    color: var(--muted);
+    background: var(--surface);
+}
+
+/* CONTENT */
+
+main {
+    padding-bottom: 60px;
+}
+
+.section {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 32px;
+    margin: 18px 0;
+    box-shadow: var(--shadow);
+}
+
+.section-title {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-bottom: 23px;
+}
+
+.section-number {
+    width: 39px;
+    height: 39px;
+    border-radius: 12px;
+    background: var(--accent-soft);
+    color: var(--accent);
+    display: grid;
+    place-items: center;
+    font-weight: 800;
+}
+
+h2 {
+    font-size: 22px;
+    line-height: 1.6;
+}
+
+h3 {
+    font-size: 17px;
+    margin: 26px 0 9px;
+}
+
+p {
+    margin: 9px 0;
+}
+
+.muted {
+    color: var(--muted);
+}
+
+.grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 13px;
+    margin: 20px 0;
+}
+
+.grid.two {
+    grid-template-columns: repeat(2, 1fr);
+}
+
+.card {
+    padding: 19px;
+    border: 1px solid var(--border);
+    border-radius: 15px;
+    background: var(--surface);
+    transition: .2s;
+}
+
+.card:hover {
+    transform: translateY(-3px);
+    box-shadow: var(--shadow);
+}
+
+.card h3 {
+    margin: 5px 0;
+}
+
+.card p {
+    color: var(--muted);
+    font-size: 13px;
+}
+
+.card-label {
+    color: var(--accent);
+    font-size: 11px;
+    font-weight: 700;
+}
+
+/* FORMULAS */
+
+.formula {
+    direction: ltr;
+    text-align: center;
+    font-family: Cambria, Georgia, serif;
+    font-size: 25px;
+    background: var(--accent-soft);
+    border: 1px solid var(--border);
+    padding: 20px;
+    border-radius: 14px;
+    margin: 19px 0;
+    overflow-x: auto;
+}
+
+.formula small {
+    display: block;
+    font-family: Vazirmatn, sans-serif;
+    font-size: 12px;
+    color: var(--muted);
+    direction: rtl;
+}
+
+.note {
+    background: var(--surface2);
+    border-right: 3px solid var(--accent);
+    border-radius: 10px;
+    padding: 15px 18px;
+    margin: 18px 0;
+    font-size: 13px;
+}
+
+.note strong {
+    color: var(--accent);
+}
+
+.derivation {
+    padding: 18px;
+    border: 1px dashed var(--border);
+    background: var(--bg);
+    border-radius: 13px;
+    margin: 16px 0;
+    font-size: 14px;
+}
+
+.derivation b {
+    color: var(--accent);
+}
+
+/* TABLES */
+
+.table-wrap {
+    overflow-x: auto;
+    border: 1px solid var(--border);
+    border-radius: 13px;
+    margin: 18px 0;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 570px;
+    font-size: 13px;
+}
+
+th, td {
+    padding: 13px;
+    border-bottom: 1px solid var(--border);
+    text-align: right;
+}
+
+th {
+    background: var(--surface2);
+    color: var(--muted);
+}
+
+tr:last-child td {
+    border-bottom: none;
+}
+
+/* QUIZ */
+
+.quiz-intro {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    flex-wrap: wrap;
+}
+
+.btn {
+    border: none;
+    border-radius: 11px;
+    padding: 11px 19px;
+    font-weight: 700;
+    font-size: 13px;
+}
+
+.primary {
+    background: var(--accent);
+    color: white;
+}
+
+.secondary {
+    background: var(--surface2);
+    color: var(--text);
+    border: 1px solid var(--border);
+}
+
+.quiz-panel {
+    display: none;
+    margin-top: 23px;
+}
+
+.quiz-panel.show {
+    display: block;
+}
+
+.question {
+    padding: 18px;
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    margin: 14px 0;
+}
+
+.question-title {
+    font-weight: 700;
+    margin-bottom: 12px;
+}
+
+.option {
+    display: flex;
+    gap: 9px;
+    align-items: center;
+    padding: 10px;
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    margin: 7px 0;
+    cursor: pointer;
+    font-size: 13px;
+}
+
+.option input {
+    accent-color: var(--accent);
+}
+
+.option.correct {
+    border-color: var(--green);
+    background: color-mix(in srgb, var(--green) 8%, var(--surface));
+}
+
+.option.wrong {
+    border-color: var(--red);
+    background: color-mix(in srgb, var(--red) 8%, var(--surface));
+}
+
+.explanation {
+    display: none;
+    padding: 11px;
+    background: var(--surface2);
+    border-radius: 9px;
+    margin-top: 10px;
+    font-size: 12px;
+    color: var(--muted);
+}
+
+.explanation.show {
+    display: block;
+}
+
+.result {
+    display: none;
+    text-align: center;
+    padding: 23px;
+    margin-top: 18px;
+    border-radius: 15px;
+    background: var(--accent-soft);
+}
+
+.result.show {
+    display: block;
+}
+
+.score {
+    font-size: 35px;
+    color: var(--accent);
+    font-weight: 800;
+}
+
+.progress {
+    height: 5px;
+    background: var(--surface2);
+    border-radius: 10px;
+    margin-top: 15px;
+    overflow: hidden;
+}
+
+.progress span {
+    display: block;
+    height: 100%;
+    width: 0;
+    background: var(--accent);
+    transition: .2s;
+}
+
+/* FOOTER */
+
+footer {
+    padding: 30px 0 45px;
+    text-align: center;
+    color: var(--muted);
+    font-size: 12px;
+}
+
+footer strong {
+    color: var(--text);
+}
+
+.back-top {
+    position: fixed;
+    left: 20px;
+    bottom: 20px;
+    width: 43px;
+    height: 43px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 13px;
+    color: var(--text);
+    font-size: 20px;
+    opacity: 0;
+    pointer-events: none;
+    transition: .2s;
+}
+
+.back-top.show {
+    opacity: 1;
+    pointer-events: auto;
+}
+
+/* RESPONSIVE */
+
+@media(max-width:800px) {
+    .nav-links {
+        display: none;
+    }
+
+    .grid,
+    .grid.two {
+        grid-template-columns: 1fr;
+    }
+
+    .section {
+        padding: 22px;
+    }
+
+    .hero {
+        padding-top: 50px;
+    }
+}
+
+@media(max-width:480px) {
+    h1 {
+        font-size: 36px;
+    }
+
+    .section {
+        padding: 19px;
+    }
+}
+
+@media(prefers-reduced-motion:reduce) {
+    *, *::before, *::after {
+        scroll-behavior: auto !important;
+        transition: none !important;
+    }
+}
 </style>
 </head>
+
 <body>
-<div class="topbar"><div class="wrap topinner">
- <div class="brand"><span class="brandmark">Φ</span><span>فیزیک | یادگیری مفهومی</span></div>
- <nav class="navlinks" aria-label="فهرست فصل">
-  <a href="#states">حالت ماده</a><a href="#forces">نیروهای مولکولی</a><a href="#pressure">فشار</a><a href="#buoyancy">شناوری</a><a href="#bernoulli">جریان شاره</a><a href="#summary">فرمول‌ها</a><a href="#quiz">خودآزمایی</a>
- </nav>
- <button class="iconbtn" id="theme" aria-label="تغییر پوسته" title="تغییر پوسته">☾</button>
-</div></div>
-<header class="wrap hero">
- <div class="kicker">فیزیک دهم · رشته ریاضی</div>
- <h1>ویژگی‌های فیزیکی مواد</h1>
- <p class="lead">از رفتار ذرات در مقیاس میکروسکوپی تا فشار، شناوری و جریان شاره‌ها؛ مفاهیم را با استدلال فیزیکی، تحلیل روابط و مثال‌های عددی دنبال کنید.</p>
- <div class="meta"><span class="pill">درس‌نامه مفهومی</span><span class="pill">تحلیل فرمول‌ها</span><span class="pill">مثال حل‌شده</span><span class="pill">آزمون تعاملی</span></div>
- <div class="hero-rule"></div>
+
+<!-- NAVIGATION -->
+
+<div class="navbar">
+<div class="container nav-inner">
+
+<div class="brand">
+    <span class="brand-icon">Φ</span>
+    <span>فیزیک | یادگیری مفهومی</span>
+</div>
+
+<nav class="nav-links">
+    <a href="#states">حالت ماده</a>
+    <a href="#forces">نیروها</a>
+    <a href="#pressure">فشار</a>
+    <a href="#buoyancy">شناوری</a>
+    <a href="#flow">برنولی</a>
+    <a href="#formulas">فرمول‌ها</a>
+    <a href="#quiz">آزمون</a>
+</nav>
+
+<button class="theme-btn" id="theme">☾</button>
+
+</div>
+</div>
+
+<!-- HERO -->
+
+<header class="container hero">
+
+<div class="eyebrow">فیزیک دهم · رشته ریاضی</div>
+
+<h1>ویژگی‌های فیزیکی مواد</h1>
+
+<p class="hero-description">
+از رفتار ذرات در مقیاس میکروسکوپی تا فشار، شناوری و جریان شاره‌ها؛
+مفاهیم را با استدلال فیزیکی، تحلیل روابط و مثال‌های عددی دنبال کنید.
+</p>
+
+<div class="tags">
+    <span class="tag">درس‌نامه مفهومی</span>
+    <span class="tag">تحلیل فرمول‌ها</span>
+    <span class="tag">مثال حل‌شده</span>
+    <span class="tag">آزمون تعاملی</span>
+</div>
+
 </header>
-<main class="wrap">
+
+<main class="container">
+
+<!-- 01 -->
+
 <section class="section" id="states">
- <div class="section-head"><span class="num">۰۱</span><div><h2>حالت‌های ماده و مدل ذره‌ای</h2><p class="subhead">توضیح ویژگی‌های ماکروسکوپی با رفتار ذرات</p></div></div>
- <p>برای شناخت حالت‌های ماده، باید به دو عامل توجه کنیم: <b>آرایش و فاصلهٔ متوسط ذرات</b> و <b>میزان آزادی حرکت آن‌ها</b>. تفاوت جامد، مایع و گاز صرفاً در نام یا شکل ظاهری نیست؛ بلکه از تفاوت رفتار ذرات در مقیاس میکروسکوپی ناشی می‌شود.</p>
- <div class="grid">
-  <article class="card"><span class="tag">حالت اول</span><h3>جامد</h3><p>ذرات در اطراف جایگاه‌های تعادلی خود نوسان می‌کنند. فاصله و آرایش نسبتاً پایدار است؛ بنابراین جامد شکل و حجم معین دارد.</p></article>
-  <article class="card"><span class="tag">حالت دوم</span><h3>مایع</h3><p>ذرات نزدیک یکدیگرند، اما می‌توانند نسبت به هم جابه‌جا شوند. مایع حجم تقریباً معین دارد و شکل ظرف را می‌گیرد.</p></article>
-  <article class="card"><span class="tag">حالت سوم</span><h3>گاز</h3><p>ذرات فاصلهٔ زیادی از یکدیگر دارند و آزادانه حرکت می‌کنند. گاز شکل و حجم معین ندارد و به‌آسانی فشرده می‌شود.</p></article>
- </div>
- <h3>پخش یا نفوذ (Diffusion)</h3>
- <p>پخش، گسترش خودبه‌خودی ذرات در اثر حرکت نامنظم آن‌هاست. برای مثال، پس از افزودن جوهر به آب، ذرات جوهر به‌تدریج در آب پراکنده می‌شوند. این پدیده نشان می‌دهد ذرات ماده پیوسته در حرکت‌اند.</p>
- <div class="callout"><strong>برداشت فیزیکی:</strong> مشاهدهٔ یک پدیدهٔ بزرگ‌مقیاس مانند پخش، می‌تواند شواهدی دربارهٔ رفتار ذراتی فراهم کند که مستقیماً با چشم دیده نمی‌شوند.</div>
+
+<div class="section-title">
+    <span class="section-number">۰۱</span>
+    <div>
+        <h2>حالت‌های ماده و مدل ذره‌ای</h2>
+        <p class="muted">توضیح ویژگی‌های ماکروسکوپی با رفتار ذرات</p>
+    </div>
+</div>
+
+<p>
+برای شناخت حالت‌های ماده، باید به دو عامل توجه کنیم:
+<strong>آرایش و فاصله متوسط ذرات</strong> و
+<strong>میزان آزادی حرکت آن‌ها</strong>.
+تفاوت جامد، مایع و گاز از رفتار ذرات در مقیاس میکروسکوپی ناشی می‌شود.
+</p>
+
+<div class="grid">
+
+<div class="card">
+<span class="card-label">حالت اول</span>
+<h3>جامد</h3>
+<p>
+ذرات در اطراف جایگاه‌های تعادلی خود نوسان می‌کنند.
+آرایش نسبتاً پایدار است؛ بنابراین جامد شکل و حجم معین دارد.
+</p>
+</div>
+
+<div class="card">
+<span class="card-label">حالت دوم</span>
+<h3>مایع</h3>
+<p>
+ذرات نزدیک یکدیگرند، اما می‌توانند نسبت به هم جابه‌جا شوند.
+مایع حجم تقریباً معین دارد و شکل ظرف را می‌گیرد.
+</p>
+</div>
+
+<div class="card">
+<span class="card-label">حالت سوم</span>
+<h3>گاز</h3>
+<p>
+ذرات فاصله زیادی از یکدیگر دارند و آزادانه حرکت می‌کنند.
+گاز شکل و حجم معین ندارد و به‌آسانی فشرده می‌شود.
+</p>
+</div>
+
+</div>
+
+<h3>پخش یا نفوذ (Diffusion)</h3>
+
+<p>
+پخش، گسترش خودبه‌خودی ذرات در اثر حرکت نامنظم آن‌هاست.
+برای مثال، پس از افزودن جوهر به آب، ذرات جوهر به‌تدریج
+در آب پراکنده می‌شوند.
+</p>
+
+<div class="note">
+<strong>برداشت فیزیکی:</strong>
+پخش نشان می‌دهد ذرات ماده پیوسته در حرکت‌اند؛
+حتی اگر ماده در ظاهر ساکن به نظر برسد.
+</div>
+
 </section>
+
+<!-- 02 -->
+
 <section class="section" id="forces">
- <div class="section-head"><span class="num">۰۲</span><div><h2>نیروهای بین‌مولکولی و پدیده‌های سطحی</h2><p class="subhead">رقابت جاذبه و دافعه در مقیاس مولکولی</p></div></div>
- <p>نیروهای بین‌مولکولی به فاصلهٔ ذرات وابسته‌اند. در فاصله‌های بسیار کم، اثر دافعه برجسته می‌شود و در فاصله‌های مناسب، جاذبه می‌تواند ذرات را کنار هم نگه دارد. رفتار جمعی این نیروها در پدیده‌هایی مانند کشش سطحی و موئینگی دیده می‌شود.</p>
- <div class="grid two">
-  <article class="card"><span class="tag">جاذبهٔ هم‌نوع</span><h3>هم‌چسبی</h3><p>جاذبه میان مولکول‌های یک ماده؛ مانند جاذبهٔ مولکول‌های آب با یکدیگر. این اثر در شکل‌گیری قطره‌ها نقش دارد.</p></article>
-  <article class="card"><span class="tag">جاذبهٔ ناهم‌نوع</span><h3>دگرچسبی</h3><p>جاذبه میان مولکول‌های دو مادهٔ متفاوت؛ مانند آب و شیشه. این نیرو در ترشوندگی سطح و موئینگی مؤثر است.</p></article>
-  <article class="card"><span class="tag">رفتار سطح مایع</span><h3>کشش سطحی</h3><p>مولکول‌های سطحی همسایگی نامتقارنی دارند؛ در نتیجه سطح مایع تمایل دارد مساحت خود را کاهش دهد و مانند یک لایهٔ کشیده رفتار می‌کند.</p></article>
-  <article class="card"><span class="tag">لولهٔ باریک</span><h3>خاصیت موئینگی</h3><p>در لولهٔ باریک، رقابت هم‌چسبی و دگرچسبی می‌تواند سبب بالا رفتن یا پایین رفتن سطح مایع شود.</p></article>
- </div>
- <div class="compare"><div><b>آب در شیشه</b><span class="muted">دگرچسبی آب و شیشه غالب است؛ سطح آب در لولهٔ باریک بالا می‌رود.</span></div><div><b>جیوه در شیشه</b><span class="muted">هم‌چسبی جیوه غالب است؛ سطح جیوه در لولهٔ باریک پایین می‌رود.</span></div></div>
- <div class="callout"><strong>نکتهٔ کلیدی:</strong> موئینگی الزاماً به معنی بالا رفتن مایع نیست؛ جهت تغییر سطح به نوع مایع و جنس دیواره بستگی دارد.</div>
+
+<div class="section-title">
+    <span class="section-number">۰۲</span>
+    <div>
+        <h2>نیروهای بین‌مولکولی</h2>
+        <p class="muted">رقابت جاذبه و دافعه در مقیاس مولکولی</p>
+    </div>
+</div>
+
+<p>
+نیروهای بین‌مولکولی به فاصله ذرات وابسته‌اند.
+در فاصله‌های بسیار کم، اثر دافعه برجسته می‌شود
+و در فاصله‌های مناسب، جاذبه می‌تواند ذرات را کنار هم نگه دارد.
+</p>
+
+<div class="grid two">
+
+<div class="card">
+<span class="card-label">جاذبه هم‌نوع</span>
+<h3>هم‌چسبی</h3>
+<p>
+جاذبه میان مولکول‌های یک ماده؛ مانند جاذبه مولکول‌های
+آب با یکدیگر. این اثر در شکل‌گیری قطره‌ها نقش دارد.
+</p>
+</div>
+
+<div class="card">
+<span class="card-label">جاذبه ناهم‌نوع</span>
+<h3>دگرچسبی</h3>
+<p>
+جاذبه میان مولکول‌های دو ماده متفاوت؛ مانند آب و شیشه.
+این نیرو در ترشوندگی و موئینگی مؤثر است.
+</p>
+</div>
+
+<div class="card">
+<span class="card-label">رفتار سطح مایع</span>
+<h3>کشش سطحی</h3>
+<p>
+مولکول‌های سطحی همسایگی نامتقارنی دارند؛ در نتیجه سطح
+مایع تمایل دارد مساحت خود را کاهش دهد.
+</p>
+</div>
+
+<div class="card">
+<span class="card-label">لوله باریک</span>
+<h3>خاصیت موئینگی</h3>
+<p>
+رقابت هم‌چسبی و دگرچسبی می‌تواند سبب بالا رفتن
+یا پایین رفتن سطح مایع شود.
+</p>
+</div>
+
+</div>
+
+<div class="note">
+<strong>نکته کلیدی:</strong>
+موئینگی الزاماً به معنی بالا رفتن مایع نیست؛
+جهت تغییر سطح به نوع مایع و جنس دیواره بستگی دارد.
+</div>
+
 </section>
+
+<!-- 03 -->
+
 <section class="section" id="pressure">
- <div class="section-head"><span class="num">۰۳</span><div><h2>فشار و فشار هیدروستاتیکی</h2><p class="subhead">نیرو بر واحد سطح و وابستگی فشار به عمق</p></div></div>
- <p>فشار، اندازهٔ نیروی عمودی وارد بر واحد سطح است. اگر نیروی عمودی بر سطح را با <span class="symbol">F⊥</span> و مساحت سطح را با <span class="symbol">A</span> نشان دهیم:</p>
- <div class="formula">P = F<sub>⊥</sub> / A <small>یکای فشار در SI: پاسکال (Pa) = نیوتون بر مترمربع</small></div>
- <h3>استخراج رابطهٔ فشار در مایع ساکن</h3>
- <p>ستونی از مایع با سطح مقطع <span class="symbol">A</span> و ارتفاع <span class="symbol">h</span> در نظر بگیرید. چگالی مایع <span class="symbol">ρ</span> است؛ پس حجم ستون <span class="symbol">Ah</span> و جرم آن <span class="symbol">ρAh</span> خواهد بود.</p>
- <div class="derivation">
-  <b>گام اول — وزن ستون:</b><br><span class="symbol">W = mg = ρAhg</span><br>
-  <b>گام دوم — تعادل نیروها:</b><br>اختلاف نیروی فشار در دو سر ستون، وزن ستون را متعادل می‌کند: <span class="symbol">ΔP × A = ρAhg</span><br>
-  <b>گام سوم — ساده‌سازی:</b><br>با تقسیم دو طرف بر <span class="symbol">A</span>، رابطهٔ زیر به دست می‌آید.
- </div>
- <div class="formula">ΔP = ρgh <small>اختلاف فشار میان دو نقطه با اختلاف عمق h</small></div>
- <p>در سطح آزاد مایع، اگر فشار محیط برابر <span class="symbol">P₀</span> باشد، فشار مطلق در عمق <span class="symbol">h</span> برابر است با:</p>
- <div class="formula">P = P₀ + ρgh</div>
- <div class="callout"><strong>نتیجهٔ مهم:</strong> در یک مایع ساکن و همگن، فشار در نقاط هم‌عمق برابر است. فشار هیدروستاتیکی به چگالی، گرانش و عمق بستگی دارد؛ نه به شکل ظرف یا مساحت کف آن.</div>
- <h3>مثال حل‌شده</h3>
- <p>فشار ناشی از آب را در عمق ۲ متر حساب کنید. چگالی آب را <span class="symbol">1000 kg/m³</span> و شتاب گرانش را <span class="symbol">10 m/s²</span> بگیرید.</p>
- <div class="formula">ΔP = ρgh = 1000 × 10 × 2 = 20,000 Pa</div>
- <p class="muted">این مقدار فشار ناشی از ستون آب است و فشار هوا را شامل نمی‌شود.</p>
+
+<div class="section-title">
+    <span class="section-number">۰۳</span>
+    <div>
+        <h2>فشار و فشار هیدروستاتیکی</h2>
+        <p class="muted">نیرو بر واحد سطح و وابستگی فشار به عمق</p>
+    </div>
+</div>
+
+<p>
+فشار، اندازه نیروی عمودی وارد بر واحد سطح است.
+</p>
+
+<div class="formula">
+P = F<sub>⊥</sub> / A
+<small>یکای فشار در SI: پاسکال (Pa) = نیوتون بر مترمربع</small>
+</div>
+
+<h3>استخراج رابطه فشار در مایع ساکن</h3>
+
+<p>
+ستونی از مایع با سطح مقطع A و ارتفاع h در نظر بگیرید.
+چگالی مایع ρ است.
+</p>
+
+<div class="derivation">
+
+<strong>گام اول — محاسبه حجم:</strong>
+
+<br>
+V = Ah
+
+<br><br>
+
+<strong>گام دوم — محاسبه جرم:</strong>
+
+<br>
+m = ρV = ρAh
+
+<br><br>
+
+<strong>گام سوم — محاسبه وزن:</strong>
+
+<br>
+W = mg = ρAhg
+
+<br><br>
+
+<strong>گام چهارم — تعادل نیروها:</strong>
+
+<br>
+ΔP × A = ρAhg
+
+<br><br>
+
+<strong>گام پنجم — ساده‌سازی:</strong>
+
+<br>
+با حذف A از دو طرف، رابطه نهایی به دست می‌آید.
+</div>
+
+<div class="formula">
+ΔP = ρgh
+<small>اختلاف فشار میان دو نقطه با اختلاف عمق h</small>
+</div>
+
+<p>
+اگر فشار محیط روی سطح آزاد مایع نیز در نظر گرفته شود:
+</p>
+
+<div class="formula">
+P = P₀ + ρgh
+</div>
+
+<div class="note">
+<strong>نتیجه مهم:</strong>
+فشار هیدروستاتیکی به چگالی مایع، عمق و شتاب گرانش بستگی دارد؛
+نه به شکل ظرف یا مساحت کف آن.
+</div>
+
+<h3>مثال حل‌شده</h3>
+
+<p>
+فشار ناشی از آب را در عمق ۲ متر حساب کنید.
+چگالی آب ۱۰۰۰ کیلوگرم بر مترمکعب و g برابر ۱۰ است.
+</p>
+
+<div class="formula">
+ΔP = ρgh
+<br>
+= 1000 × 10 × 2
+<br>
+= 20,000 Pa
+</div>
+
+<p class="muted">
+این مقدار فشار ناشی از ستون آب است و فشار هوا را شامل نمی‌شود.
+</p>
+
 </section>
+
+<!-- 04 -->
+
 <section class="section" id="buoyancy">
- <div class="section-head"><span class="num">۰۴</span><div><h2>شناوری و اصل ارشمیدس</h2><p class="subhead">نتیجهٔ اختلاف فشار در بخش‌های مختلف جسم</p></div></div>
- <p>فشار شاره با عمق افزایش می‌یابد. بنابراین در جسمی که در شاره قرار گرفته، بخش پایین‌تر معمولاً فشار بیشتری از بخش بالاتر دریافت می‌کند. برآیند این نیروهای فشاری می‌تواند نیرویی رو به بالا ایجاد کند که آن را <b>نیروی شناوری</b> می‌نامیم.</p>
- <div class="formula">F<sub>b</sub> = ρ<sub>fluid</sub> g V<sub>displaced</sub><small>نیروی شناوری = وزن شارهٔ جابه‌جا‌شده</small></div>
- <div class="derivation"><b>اصل ارشمیدس:</b> اندازهٔ نیروی شناوری وارد بر جسمِ غوطه‌ور، برابر وزن شاره‌ای است که جسم جابه‌جا می‌کند. در این رابطه، چگالی مربوط به شاره است و حجم، حجم بخش جابه‌جا‌شده از شاره است.</div>
- <h3>شرایط حرکت و تعادل جسم</h3>
- <ul>
-  <li><b>شناوری در تعادل:</b> اگر نیروی شناوری و وزن برابر باشند، برآیند نیروها صفر است.</li>
-  <li><b>برآیند رو به بالا:</b> اگر نیروی شناوری از وزن بیشتر باشد، جسم شتاب رو به بالا می‌گیرد.</li>
-  <li><b>برآیند رو به پایین:</b> اگر وزن از نیروی شناوری بیشتر باشد، جسم شتاب رو به پایین می‌گیرد.</li>
- </ul>
- <div class="callout"><strong>دقت در حجم:</strong> برای جسم کاملاً غوطه‌ور، حجم شارهٔ جابه‌جا‌شده برابر حجم جسم است؛ برای جسم نیمه‌غوطه‌ور، فقط حجم بخش فرورفته محاسبه می‌شود.</div>
+
+<div class="section-title">
+    <span class="section-number">۰۴</span>
+    <div>
+        <h2>شناوری و اصل ارشمیدس</h2>
+        <p class="muted">نتیجه اختلاف فشار در بخش‌های مختلف جسم</p>
+    </div>
+</div>
+
+<p>
+فشار شاره با عمق افزایش می‌یابد.
+بنابراین بخش پایین‌تر جسم معمولاً فشار بیشتری از بخش بالاتر
+دریافت می‌کند. برآیند نیروهای فشاری می‌تواند نیرویی رو به بالا
+ایجاد کند که نیروی شناوری نام دارد.
+</p>
+
+<div class="formula">
+F<sub>b</sub> = ρ<sub>fluid</sub> g V<sub>displaced</sub>
+<small>نیروی شناوری برابر وزن شاره جابه‌جا شده است.</small>
+</div>
+
+<div class="derivation">
+<strong>اصل ارشمیدس:</strong>
+اندازه نیروی شناوری وارد بر جسم غوطه‌ور،
+برابر وزن شاره‌ای است که جسم جابه‌جا می‌کند.
+در این رابطه چگالی مربوط به شاره است و حجم،
+حجم بخش جابه‌جا شده از شاره است.
+</div>
+
+<h3>شرایط حرکت جسم</h3>
+
+<ul>
+<li>اگر نیروی شناوری با وزن جسم برابر باشد، برآیند نیروها صفر است.</li>
+<li>اگر نیروی شناوری از وزن بیشتر باشد، شتاب جسم رو به بالا خواهد بود.</li>
+<li>اگر وزن از نیروی شناوری بیشتر باشد، شتاب جسم رو به پایین خواهد بود.</li>
+</ul>
+
+<div class="note">
+<strong>دقت در حجم:</strong>
+برای جسم کاملاً غوطه‌ور، حجم شاره جابه‌جا شده برابر حجم جسم است؛
+برای جسم نیمه‌غوطه‌ور، فقط حجم بخش فرورفته محاسبه می‌شود.
+</div>
+
 </section>
-<section class="section" id="bernoulli">
- <div class="section-head"><span class="num">۰۵</span><div><h2>جریان شاره‌ها؛ پیوستگی و برنولی</h2><p class="subhead">پایستگی جرم و انرژی در جریان</p></div></div>
- <h3>معادلهٔ پیوستگی</h3>
- <p>در جریان پایا و برای شارهٔ تراکم‌ناپذیر، جرم شاره‌ای که در هر بازهٔ زمانی از مقاطع مختلف لوله عبور می‌کند یکسان است. بنابراین آهنگ شارش حجمی، یعنی حاصل‌ضرب سطح مقطع در سرعت، ثابت می‌ماند.</p>
- <div class="formula">A₁v₁ = A₂v₂</div>
- <p>پس در قسمت باریک‌تر لوله، سرعت شاره بیشتر می‌شود. این نتیجه از پایستگی جرم به دست می‌آید.</p>
- <h3>معادلهٔ برنولی</h3>
- <div class="formula">P + ½ρv² + ρgh = constant</div>
- <p>این معادله بیانگر پایستگی انرژی مکانیکی شاره در شرایط ایده‌آل است. سه جمله به‌ترتیب با فشار، انرژی جنبشی حجمی و انرژی پتانسیل گرانشی حجمی مرتبط‌اند.</p>
- <div class="grid">
-  <article class="card"><span class="tag">جملهٔ اول</span><h3>فشار</h3><p><span class="symbol">P</span> انرژی انتقالی ناشی از کار نیروهای فشاری را در واحد حجم نمایش می‌دهد.</p></article>
-  <article class="card"><span class="tag">جملهٔ دوم</span><h3>انرژی جنبشی</h3><p><span class="symbol">½ρv²</span> به چگالی و مجذور سرعت شاره وابسته است.</p></article>
-  <article class="card"><span class="tag">جملهٔ سوم</span><h3>انرژی پتانسیل</h3><p><span class="symbol">ρgh</span> سهم انرژی گرانشی در واحد حجم را نشان می‌دهد.</p></article>
- </div>
- <div class="callout"><strong>شرایط کاربرد:</strong> شکل سادهٔ معادلهٔ برنولی برای جریان پایا، شارهٔ تقریباً تراکم‌ناپذیر و اثرهای لزجتی ناچیز، در امتداد یک خط جریان به کار می‌رود. نباید آن را بدون توجه به فرض‌ها به هر جریان واقعی تعمیم داد.</div>
- <p>اگر دو نقطه هم‌ارتفاع باشند، جملهٔ <span class="symbol">ρgh</span> در مقایسه حذف می‌شود. در این حالت، افزایش سرعت با کاهش فشار همراه است؛ البته در چارچوب فرض‌های برنولی.</p>
+
+<!-- 05 -->
+
+<section class="section" id="flow">
+
+<div class="section-title">
+    <span class="section-number">۰۵</span>
+    <div>
+        <h2>جریان شاره‌ها و اصل برنولی</h2>
+        <p class="muted">پایستگی جرم و انرژی در جریان</p>
+    </div>
+</div>
+
+<h3>معادله پیوستگی</h3>
+
+<p>
+در جریان پایا و برای شاره تراکم‌ناپذیر،
+جرم شاره‌ای که در هر بازه زمانی از مقاطع مختلف لوله عبور می‌کند
+یکسان است.
+</p>
+
+<div class="formula">
+A₁v₁ = A₂v₂
+</div>
+
+<p>
+بنابراین در قسمت باریک‌تر لوله، سرعت شاره بیشتر می‌شود.
+این نتیجه از پایستگی جرم به دست می‌آید.
+</p>
+
+<h3>معادله برنولی</h3>
+
+<div class="formula">
+P + ½ρv² + ρgh = constant
+</div>
+
+<p>
+این معادله بیانگر پایستگی انرژی مکانیکی شاره در شرایط ایده‌آل است.
+سه جمله آن به‌ترتیب با فشار، انرژی جنبشی حجمی و انرژی پتانسیل
+گرانشی حجمی مرتبط‌اند.
+</p>
+
+<div class="grid">
+
+<div class="card">
+<span class="card-label">جمله اول</span>
+<h3>فشار</h3>
+<p>P نشان‌دهنده سهم انرژی مربوط به کار نیروهای فشاری در واحد حجم است.</p>
+</div>
+
+<div class="card">
+<span class="card-label">جمله دوم</span>
+<h3>انرژی جنبشی</h3>
+<p>½ρv² به چگالی و مجذور سرعت شاره وابسته است.</p>
+</div>
+
+<div class="card">
+<span class="card-label">جمله سوم</span>
+<h3>انرژی پتانسیل</h3>
+<p>ρgh سهم انرژی گرانشی در واحد حجم را نشان می‌دهد.</p>
+</div>
+
+</div>
+
+<div class="note">
+<strong>شرایط کاربرد:</strong>
+جریان پایا، شاره تقریباً تراکم‌ناپذیر، اثرهای لزجتی ناچیز
+و حرکت در امتداد یک خط جریان.
+</div>
+
+<p>
+اگر دو نقطه هم‌ارتفاع باشند، افزایش سرعت با کاهش فشار همراه است؛
+البته در چارچوب فرض‌های برنولی.
+</p>
+
 </section>
-<section class="section" id="summary">
- <div class="section-head"><span class="num">۰۶</span><div><h2>جدول جمع‌بندی روابط</h2><p class="subhead">نمادها، مفهوم فیزیکی و شرایط استفاده</p></div></div>
- <div class="tablewrap"><table>
-  <thead><tr><th>کمیت / اصل</th><th>رابطه</th><th>معنا و شرط اصلی</th></tr></thead>
-  <tbody>
-   <tr><td>فشار</td><td dir="ltr">P = F⊥ / A</td><td>نیروی عمودی بر واحد سطح</td></tr>
-   <tr><td>فشار هیدروستاتیکی</td><td dir="ltr">ΔP = ρgh</td><td>اختلاف فشار در شارهٔ ساکن و همگن</td></tr>
-   <tr><td>فشار مطلق</td><td dir="ltr">P = P₀ + ρgh</td><td>با در نظر گرفتن فشار سطح آزاد</td></tr>
-   <tr><td>شناوری</td><td dir="ltr">Fb = ρgVdisplaced</td><td>برابر وزن شارهٔ جابه‌جا‌شده</td></tr>
-   <tr><td>پیوستگی</td><td dir="ltr">A₁v₁ = A₂v₂</td><td>جریان پایا و شارهٔ تراکم‌ناپذیر</td></tr>
-   <tr><td>برنولی</td><td dir="ltr">P + ½ρv² + ρgh = ثابت</td><td>جریان پایا، اثر لزجتی ناچیز، در امتداد خط جریان</td></tr>
-  </tbody>
- </table></div>
- <h3>نمادها و یکاهای پرکاربرد</h3>
- <div class="tablewrap"><table>
-  <thead><tr><th>نماد</th><th>کمیت</th><th>یکای SI</th></tr></thead>
-  <tbody><tr><td dir="ltr">P</td><td>فشار</td><td dir="ltr">Pa</td></tr><tr><td dir="ltr">F</td><td>نیرو</td><td dir="ltr">N</td></tr><tr><td dir="ltr">A</td><td>مساحت</td><td dir="ltr">m²</td></tr><tr><td dir="ltr">ρ</td><td>چگالی</td><td dir="ltr">kg/m³</td></tr><tr><td dir="ltr">h</td><td>عمق یا ارتفاع</td><td dir="ltr">m</td></tr><tr><td dir="ltr">v</td><td>سرعت</td><td dir="ltr">m/s</td></tr><tr><td dir="ltr">V</td><td>حجم</td><td dir="ltr">m³</td></tr></tbody>
- </table></div>
+
+<!-- 06 -->
+
+<section class="section" id="formulas">
+
+<div class="section-title">
+    <span class="section-number">۰۶</span>
+    <div>
+        <h2>جدول جامع فرمول‌ها</h2>
+        <p class="muted">مهم‌ترین روابط فصل در یک نگاه</p>
+    </div>
+</div>
+
+<div class="table-wrap">
+<table>
+<thead>
+<tr>
+<th>کمیت</th>
+<th>رابطه</th>
+<th>شرایط و مفهوم</th>
+</tr>
+</thead>
+
+<tbody>
+<tr>
+<td>فشار</td>
+<td dir="ltr">P = F/A</td>
+<td>نیروی عمودی بر واحد سطح</td>
+</tr>
+
+<tr>
+<td>فشار هیدروستاتیکی</td>
+<td dir="ltr">ΔP = ρgh</td>
+<td>شاره ساکن و همگن</td>
+</tr>
+
+<tr>
+<td>فشار مطلق</td>
+<td dir="ltr">P = P₀ + ρgh</td>
+<td>با در نظر گرفتن فشار سطح آزاد</td>
+</tr>
+
+<tr>
+<td>شناوری</td>
+<td dir="ltr">Fb = ρgV</td>
+<td>وزن شاره جابه‌جا شده</td>
+</tr>
+
+<tr>
+<td>پیوستگی</td>
+<td dir="ltr">A₁v₁ = A₂v₂</td>
+<td>شاره تراکم‌ناپذیر و جریان پایا</td>
+</tr>
+
+<tr>
+<td>برنولی</td>
+<td dir="ltr">P + ½ρv² + ρgh = constant</td>
+<td>جریان ایده‌آل و پایا</td>
+</tr>
+</tbody>
+</table>
+</div>
+
+<h3>نمادها و یکاهای استاندارد</h3>
+
+<div class="table-wrap">
+<table>
+<thead>
+<tr>
+<th>نماد</th>
+<th>کمیت</th>
+<th>یکای SI</th>
+</tr>
+</thead>
+<tbody>
+<tr><td dir="ltr">P</td><td>فشار</td><td dir="ltr">Pa</td></tr>
+<tr><td dir="ltr">F</td><td>نیرو</td><td dir="ltr">N</td></tr>
+<tr><td dir="ltr">A</td><td>مساحت</td><td dir="ltr">m²</td></tr>
+<tr><td dir="ltr">ρ</td><td>چگالی</td><td dir="ltr">kg/m³</td></tr>
+<tr><td dir="ltr">h</td><td>عمق یا ارتفاع</td><td dir="ltr">m</td></tr>
+<tr><td dir="ltr">v</td><td>سرعت</td><td dir="ltr">m/s</td></tr>
+<tr><td dir="ltr">V</td><td>حجم</td><td dir="ltr">m³</td></tr>
+</tbody>
+</table>
+</div>
+
 </section>
+
+<!-- 07 -->
+
 <section class="section" id="quiz">
- <div class="section-head"><span class="num">۰۷</span><div><h2>خودآزمایی مفهومی</h2><p class="subhead">پنج پرسش برای سنجش درک روابط و مفاهیم</p></div></div>
- <div class="quiz-intro"><p class="muted">به هر پرسش پاسخ دهید؛ سپس نتیجه و توضیح پاسخ‌ها را ببینید.</p><button class="btn primary" id="start">شروع آزمون</button></div>
- <div class="progress"><span id="progress"></span></div>
- <div class="quiz-panel" id="panel"><div id="questions"></div>
-  <div style="display:flex;gap:9px;flex-wrap:wrap"><button class="btn primary" id="submit">ارزیابی پاسخ‌ها</button><button class="btn secondary" id="reset">شروع دوباره</button></div>
-  <div class="result" id="result"><div class="score" id="score"></div><div id="message"></div></div>
- </div>
+
+<div class="section-title">
+    <span class="section-number">۰۷</span>
+    <div>
+        <h2>آزمون خودارزیابی</h2>
+        <p class="muted">سنجش میزان درک مفاهیم و روابط فیزیکی</p>
+    </div>
+</div>
+
+<div class="quiz-intro">
+<p class="muted">پنج سؤال چهارگزینه‌ای برای ارزیابی یادگیری.</p>
+<button class="btn primary" id="start">شروع آزمون</button>
+</div>
+
+<div class="progress"><span id="progress"></span></div>
+
+<div class="quiz-panel" id="panel">
+
+<div id="questions"></div>
+
+<button class="btn primary" id="submit">ارزیابی پاسخ‌ها</button>
+<button class="btn secondary" id="reset">شروع دوباره</button>
+
+<div class="result" id="result">
+<div class="score" id="score"></div>
+<div id="message"></div>
+</div>
+
+</div>
 </section>
+
 </main>
-<button class="backtop" id="backtop" aria-label="بازگشت به بالا">↑</button>
-<footer class="wrap">پایان درس‌نامهٔ ویژگی‌های فیزیکی مواد<br><strong>طراحی و توسعه: بارمان بوالحسنی</strong></footer>
+
+<button class="back-top" id="backtop">↑</button>
+
+<footer class="container">
+پایان درس‌نامه ویژگی‌های فیزیکی مواد
+<br>
+<strong>طراحی و توسعه: بارمان بوالحسنی</strong>
+</footer>
+
 <script>
-(()=>{
- const root=document.documentElement,theme=document.getElementById('theme');
- if(localStorage.getItem('physics-theme')==='dark'){root.dataset.theme='dark';theme.textContent='☀'}
- theme.addEventListener('click',()=>{const dark=root.dataset.theme!=='dark';if(dark)root.dataset.theme='dark';else delete root.dataset.theme;localStorage.setItem('physics-theme',dark?'dark':'light');theme.textContent=dark?'☀':'☾'});
- const back=document.getElementById('backtop');
- addEventListener('scroll',()=>back.classList.toggle('show',scrollY>450),{passive:true});
- back.addEventListener('click',()=>scrollTo({top:0,behavior:'smooth'}));
- const data=[
- {q:'چرا گازها نسبت به مایعات آسان‌تر فشرده می‌شوند؟',o:['چون ذرات گاز ساکن‌اند','چون فاصلهٔ میانگین ذرات گاز بیشتر است','چون جرم ذرات گاز صفر است','چون نیروی گرانش در گاز وجود ندارد'],a:1,e:'فاصلهٔ میانگین ذرات گاز نسبتاً زیاد است و فضای خالی بیشتری برای نزدیک‌تر شدن ذرات وجود دارد.'},
- {q:'در یک مایع ساکن و همگن، فشار هیدروستاتیکی به کدام عامل وابسته نیست؟',o:['چگالی مایع','عمق نقطه','شتاب گرانش','شکل ظرف'],a:3,e:'رابطهٔ ΔP = ρgh نشان می‌دهد شکل ظرف در فشار ناشی از مایع نقشی ندارد.'},
- {q:'طبق اصل ارشمیدس، نیروی شناوری برابر چیست؟',o:['جرم جسم','حجم کل ظرف','وزن شارهٔ جابه‌جا‌شده','فشار سطح مایع'],a:2,e:'اندازهٔ نیروی شناوری برابر وزن شاره‌ای است که جسم جابه‌جا می‌کند.'},
- {q:'در لوله‌ای با شارهٔ تراکم‌ناپذیر، اگر سطح مقطع کم شود، سرعت چه تغییری می‌کند؟',o:['افزایش می‌یابد','کاهش می‌یابد','ثابت می‌ماند','همیشه صفر می‌شود'],a:0,e:'از A₁v₁ = A₂v₂ نتیجه می‌شود کاهش سطح مقطع با افزایش سرعت همراه است.'},
- {q:'کدام گزینه یکی از فرض‌های کاربرد شکل سادهٔ معادلهٔ برنولی است؟',o:['جریان حتماً آشفته باشد','اثر لزجتی ناچیز باشد','شاره حتماً ساکن باشد','چگالی در همهٔ مواد صفر باشد'],a:1,e:'در شکل سادهٔ برنولی، جریان پایا و اثرهای لزجتی ناچیز فرض می‌شوند.'}
- ];
- const panel=document.getElementById('panel'),box=document.getElementById('questions'),progress=document.getElementById('progress'),result=document.getElementById('result');
- function render(){box.innerHTML='';result.classList.remove('show');data.forEach((q,i)=>{const el=document.createElement('div');el.className='question';el.innerHTML='<div class="question-title">'+(i+1)+'. '+q.q+'</div><div class="options"></div><div class="explain" id="ex'+i+'"></div>';q.o.forEach((v,j)=>{const label=document.createElement('label');label.className='option';label.innerHTML='<input type="radio" name="q'+i+'" value="'+j+'"><span>'+v+'</span>';el.querySelector('.options').append(label)});box.append(el)});updateProgress()}
- function updateProgress(){const n=data.filter((q,i)=>document.querySelector('input[name="q'+i+'"]:checked')).length;progress.style.width=(n/data.length*100)+'%'}
- document.getElementById('start').addEventListener('click',()=>{panel.classList.add('show');if(!box.children.length)render();panel.scrollIntoView({behavior:'smooth',block:'start'})});
- box.addEventListener('change',updateProgress);
- document.getElementById('submit').addEventListener('click',()=>{let score=0;data.forEach((q,i)=>{const selected=document.querySelector('input[name="q'+i+'"]:checked'),opts=box.children[i].querySelectorAll('.option'),ex=document.getElementById('ex'+i);opts.forEach(x=>x.classList.remove('correct','wrong'));if(selected){const n=Number(selected.value);if(n===q.a)score++;else opts[n].classList.add('wrong')}opts[q.a].classList.add('correct');ex.textContent=(selected?'تحلیل: ':'بدون پاسخ — پاسخ درست: ')+q.o[q.a]+'؛ '+q.e;ex.classList.add('show')});document.getElementById('score').textContent=score+' از '+data.length+' · '+Math.round(score/data.length*100)+'٪';document.getElementById('message').textContent=score===5?'تسلط بسیار خوب؛ مفاهیم اصلی را درست تشخیص داده‌اید.':score>=3?'عملکرد خوب است؛ توضیح پاسخ‌ها را برای تثبیت مفاهیم مرور کنید.':'پیشنهاد می‌شود درس‌نامه را دوباره بخوانید و سپس آزمون را تکرار کنید.';result.classList.add('show');result.scrollIntoView({behavior:'smooth',block:'center'})});
- document.getElementById('reset').addEventListener('click',()=>{render();panel.classList.remove('show');progress.style.width='0%';document.getElementById('start').focus()});
+(() => {
+
+const root = document.documentElement;
+const theme = document.getElementById("theme");
+
+if(localStorage.getItem("physics-theme") === "dark") {
+    root.dataset.theme = "dark";
+    theme.textContent = "☀";
+}
+
+theme.addEventListener("click", () => {
+
+    const dark = root.dataset.theme !== "dark";
+
+    if(dark) {
+        root.dataset.theme = "dark";
+    } else {
+        delete root.dataset.theme;
+    }
+
+    localStorage.setItem("physics-theme", dark ? "dark" : "light");
+
+    theme.textContent = dark ? "☀" : "☾";
+
+});
+
+const back = document.getElementById("backtop");
+
+window.addEventListener("scroll", () => {
+    back.classList.toggle("show", window.scrollY > 450);
+}, {passive:true});
+
+back.addEventListener("click", () => {
+    window.scrollTo({top:0, behavior:"smooth"});
+});
+
+/* QUIZ DATA */
+
+const quizData = [
+
+{
+q:"چرا گازها نسبت به مایعات آسان‌تر فشرده می‌شوند؟",
+o:[
+"چون ذرات گاز ساکن‌اند",
+"چون فاصله میانگین ذرات گاز بیشتر است",
+"چون جرم ذرات گاز صفر است",
+"چون نیروی گرانش در گاز وجود ندارد"
+],
+a:1,
+e:"فاصله میانگین ذرات گاز نسبتاً زیاد است و فضای خالی بیشتری برای نزدیک‌تر شدن ذرات وجود دارد."
+},
+
+{
+q:"در یک مایع ساکن و همگن، فشار هیدروستاتیکی به کدام عامل وابسته نیست؟",
+o:[
+"چگالی مایع",
+"عمق نقطه",
+"شتاب گرانش",
+"شکل ظرف"
+],
+a:3,
+e:"رابطه ΔP = ρgh نشان می‌دهد شکل ظرف در فشار ناشی از مایع نقشی ندارد."
+},
+
+{
+q:"طبق اصل ارشمیدس، نیروی شناوری برابر چیست؟",
+o:[
+"جرم جسم",
+"حجم کل ظرف",
+"وزن شاره جابه‌جا شده",
+"فشار سطح مایع"
+],
+a:2,
+e:"اندازه نیروی شناوری برابر وزن شاره‌ای است که جسم جابه‌جا می‌کند."
+},
+
+{
+q:"در لوله‌ای با شاره تراکم‌ناپذیر، اگر سطح مقطع کم شود، سرعت چه تغییری می‌کند؟",
+o:[
+"افزایش می‌یابد",
+"کاهش می‌یابد",
+"ثابت می‌ماند",
+"همیشه صفر می‌شود"
+],
+a:0,
+e:"از A₁v₁ = A₂v₂ نتیجه می‌شود کاهش سطح مقطع با افزایش سرعت همراه است."
+},
+
+{
+q:"کدام گزینه یکی از فرض‌های کاربرد شکل ساده معادله برنولی است؟",
+o:[
+"جریان حتماً آشفته باشد",
+"اثر لزجتی ناچیز باشد",
+"شاره حتماً ساکن باشد",
+"چگالی در همه مواد صفر باشد"
+],
+a:1,
+e:"در شکل ساده برنولی، جریان پایا و اثرهای لزجتی ناچیز فرض می‌شوند."
+}
+
+];
+
+const panel = document.getElementById("panel");
+const box = document.getElementById("questions");
+const progress = document.getElementById("progress");
+const result = document.getElementById("result");
+
+function renderQuiz() {
+
+    box.innerHTML = "";
+    result.classList.remove("show");
+
+    quizData.forEach((q,i) => {
+
+        const el = document.createElement("div");
+
+        el.className = "question";
+
+        const title = document.createElement("div");
+        title.className = "question-title";
+        title.textContent = (i+1) + ". " + q.q;
+
+        el.appendChild(title);
+
+        q.o.forEach((option,j) => {
+
+            const label = document.createElement("label");
+            label.className = "option";
+
+            const radio = document.createElement("input");
+            radio.type = "radio";
+            radio.name = "q" + i;
+            radio.value = j;
+
+            const span = document.createElement("span");
+            span.textContent = option;
+
+            label.appendChild(radio);
+            label.appendChild(span);
+
+            el.appendChild(label);
+
+        });
+
+        const explanation = document.createElement("div");
+        explanation.className = "explanation";
+        explanation.id = "ex" + i;
+
+        el.appendChild(explanation);
+
+        box.appendChild(el);
+
+    });
+
+    updateProgress();
+
+}
+
+function updateProgress() {
+
+    const answered = quizData.filter((q,i) =>
+        document.querySelector('input[name="q'+i+'"]:checked')
+    ).length;
+
+    progress.style.width = answered / quizData.length * 100 + "%";
+
+}
+
+document.getElementById("start").addEventListener("click", () => {
+
+    panel.classList.add("show");
+
+    if(!box.children.length) {
+        renderQuiz();
+    }
+
+    panel.scrollIntoView({
+        behavior:"smooth",
+        block:"start"
+    });
+
+});
+
+box.addEventListener("change", updateProgress);
+
+document.getElementById("submit").addEventListener("click", () => {
+
+    let score = 0;
+
+    quizData.forEach((q,i) => {
+
+        const selected = document.querySelector(
+            'input[name="q'+i+'"]:checked'
+        );
+
+        const question = box.children[i];
+
+        const options = question.querySelectorAll(".option");
+
+        const explanation = document.getElementById("ex"+i);
+
+        options.forEach(option => {
+            option.classList.remove("correct","wrong");
+        });
+
+        if(selected) {
+
+            const answer = Number(selected.value);
+
+            if(answer === q.a) {
+                score++;
+            } else {
+                options[answer].classList.add("wrong");
+            }
+
+        }
+
+        options[q.a].classList.add("correct");
+
+        explanation.textContent =
+            "پاسخ صحیح: " + q.o[q.a] + " — " + q.e;
+
+        explanation.classList.add("show");
+
+    });
+
+    const percent = Math.round(score / quizData.length * 100);
+
+    document.getElementById("score").textContent =
+        score + " از " + quizData.length + " · " + percent + "٪";
+
+    document.getElementById("message").textContent =
+        score === 5
+        ? "عالی! تمام پاسخ‌ها صحیح هستند."
+        : score >= 3
+        ? "عملکرد خوبی داشتی؛ توضیحات پاسخ‌ها را مرور کن."
+        : "پیشنهاد می‌شود درس‌نامه را دوباره مطالعه کنی.";
+
+    result.classList.add("show");
+
+    result.scrollIntoView({
+        behavior:"smooth",
+        block:"center"
+    });
+
+});
+
+document.getElementById("reset").addEventListener("click", () => {
+
+    renderQuiz();
+
+    panel.classList.remove("show");
+
+    progress.style.width = "0%";
+
+});
+
 })();
 </script>
-</body></html>'''
-out = Path("/mnt/data/physics_materials_barman.html")
-out.write_text(html, encoding="utf-8")
-print(f"فایل ساخته شد: {out.name} | حجم: {out.stat().st_size:,} بایت")
+
+</body>
+</html>
